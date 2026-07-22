@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>一問一答 - 暗記アプリ</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="app">
+
+  <!-- ヘッダー -->
+  <header class="header">
+    <button id="back-btn" class="icon-btn hidden" aria-label="戻る">←</button>
+    <h1 id="header-title">一問一答</h1>
+    <button id="settings-btn" class="icon-btn" aria-label="設定">⚙</button>
+  </header>
+
+  <!-- デッキ一覧画面 -->
+  <main id="screen-decks" class="screen">
+    <div id="deck-list" class="deck-list"></div>
+    <div class="empty-state hidden" id="deck-empty">
+      <p>まだ問題集がありません。</p>
+      <p>「+ 新しい問題集」から作成するか、<br>テキストや写真から取り込みましょう。</p>
+    </div>
+    <div class="fab-row">
+      <button id="new-deck-btn" class="btn btn-primary">+ 新しい問題集</button>
+    </div>
+  </main>
+
+  <!-- デッキ詳細画面 -->
+  <main id="screen-deck" class="screen hidden">
+    <div class="deck-stats" id="deck-stats"></div>
+    <div class="btn-group">
+      <button id="quiz-all-btn" class="btn btn-primary">▶ 全問クイズ</button>
+      <button id="quiz-wrong-btn" class="btn btn-warning">✎ 間違えた問題だけ</button>
+    </div>
+    <label class="toggle-row">
+      <input type="checkbox" id="shuffle-toggle" checked>
+      <span>出題順をシャッフル</span>
+    </label>
+    <div class="btn-group">
+      <button id="add-card-btn" class="btn btn-outline">+ 問題を追加</button>
+      <button id="import-btn" class="btn btn-outline">📥 取り込み(テキスト/CSV/写真)</button>
+    </div>
+    <h2 class="section-title">問題一覧</h2>
+    <div id="card-list" class="card-list"></div>
+    <button id="delete-deck-btn" class="btn btn-danger-outline">この問題集を削除</button>
+  </main>
+
+  <!-- クイズ画面 -->
+  <main id="screen-quiz" class="screen hidden">
+    <div class="quiz-progress" id="quiz-progress"></div>
+    <div class="quiz-card">
+      <div class="quiz-label">問題</div>
+      <div id="quiz-question" class="quiz-question"></div>
+      <div id="quiz-answer-area" class="hidden">
+        <div class="quiz-label answer-label">答え</div>
+        <div id="quiz-answer" class="quiz-answer"></div>
+      </div>
+    </div>
+    <div id="quiz-controls">
+      <button id="show-answer-btn" class="btn btn-primary btn-big">答えを見る</button>
+      <div id="judge-btns" class="judge-row hidden">
+        <button id="wrong-btn" class="btn btn-danger btn-big">✗ 間違えた</button>
+        <button id="correct-btn" class="btn btn-success btn-big">○ 正解</button>
+      </div>
+    </div>
+    <button id="quit-quiz-btn" class="btn btn-text">クイズを中断</button>
+  </main>
+
+  <!-- 結果画面 -->
+  <main id="screen-result" class="screen hidden">
+    <h2 class="result-title">結果</h2>
+    <div id="result-summary" class="result-summary"></div>
+    <div id="result-wrong-list"></div>
+    <div class="btn-group">
+      <button id="retry-wrong-btn" class="btn btn-warning hidden">間違えた問題をやり直す</button>
+      <button id="result-back-btn" class="btn btn-primary">問題集に戻る</button>
+    </div>
+  </main>
+
+  <!-- 取り込み画面 -->
+  <main id="screen-import" class="screen hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="text">テキスト/CSV</button>
+      <button class="tab" data-tab="photo">写真から(AI)</button>
+    </div>
+
+    <div id="import-text" class="tab-panel">
+      <p class="hint">
+        「問題,答え」のCSV/TSV形式、または本から書き写した文章を貼り付けてください。<br>
+        文章の場合はAIが一問一答に変換します(設定でAPIキーが必要)。
+      </p>
+      <textarea id="import-textarea" rows="8" placeholder="例1(CSV): apple,りんご&#10;例2(文章): 徳川家康は1603年に江戸幕府を開いた。…"></textarea>
+      <div class="btn-group">
+        <button id="parse-csv-btn" class="btn btn-outline">CSV/TSVとして読み込む</button>
+        <button id="ai-text-btn" class="btn btn-primary">AIで一問一答に変換</button>
+      </div>
+    </div>
+
+    <div id="import-photo" class="tab-panel hidden">
+      <p class="hint">
+        紙の本やDRMフリーのページを撮影した写真から、AIが問題と答えを抽出します。<br>
+        ※ 購入した電子書籍のDRM解除は行えません。ご自身で撮影した写真をご利用ください。
+      </p>
+      <input type="file" id="photo-input" accept="image/*" multiple>
+      <button id="ai-photo-btn" class="btn btn-primary">AIで抽出する</button>
+    </div>
+
+    <div id="import-status" class="hint hidden"></div>
+
+    <div id="import-preview-wrap" class="hidden">
+      <h2 class="section-title">プレビュー(<span id="preview-count">0</span>問)</h2>
+      <div id="import-preview" class="card-list"></div>
+      <button id="import-save-btn" class="btn btn-success btn-big">この内容で追加する</button>
+    </div>
+  </main>
+
+  <!-- 設定画面 -->
+  <main id="screen-settings" class="screen hidden">
+    <h2 class="section-title">AI取り込み設定</h2>
+    <p class="hint">
+      テキストや写真から問題を自動抽出するには、Anthropic(Claude)のAPIキーが必要です。
+      キーは端末内にのみ保存され、外部にはAnthropic API以外へ送信されません。<br>
+      <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a> で取得できます。
+    </p>
+    <input type="password" id="api-key-input" placeholder="sk-ant-...">
+    <button id="save-key-btn" class="btn btn-primary">保存</button>
+    <h2 class="section-title">データ</h2>
+    <div class="btn-group">
+      <button id="export-btn" class="btn btn-outline">全データをエクスポート(JSON)</button>
+      <button id="import-json-btn" class="btn btn-outline">JSONから復元</button>
+    </div>
+    <input type="file" id="json-file-input" accept="application/json" class="hidden">
+  </main>
+
+</div>
+
+<!-- モーダル -->
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn btn-text">キャンセル</button>
+      <button id="modal-ok" class="btn btn-primary">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
